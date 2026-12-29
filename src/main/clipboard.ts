@@ -1,4 +1,5 @@
 import koffi from 'koffi'
+import { VaultError } from '../core/errors'
 
 const user32 = koffi.load('user32.dll')
 const kernel32 = koffi.load('kernel32.dll')
@@ -19,7 +20,7 @@ const GMEM_MOVEABLE = 2
 async function withClipboard(hwnd: bigint, fn: () => void) {
   for (let i = 0; !OpenClipboard(hwnd); i++) {
     // Otra aplicación lo tiene abierto un instante.
-    if (i >= 10) throw new Error('El portapapeles está ocupado. Inténtalo de nuevo.')
+    if (i >= 10) throw new VaultError('io', 'El portapapeles está ocupado. Inténtalo de nuevo.')
     await new Promise((r) => setTimeout(r, 30))
   }
   try { fn() } finally { CloseClipboard() }
@@ -28,12 +29,12 @@ async function withClipboard(hwnd: bigint, fn: () => void) {
 function put(format: number, data: Buffer) {
   const mem = GlobalAlloc(GMEM_MOVEABLE, data.length)
   const ptr = mem && GlobalLock(mem)
-  if (!ptr) throw new Error('No se pudo usar el portapapeles.')
+  if (!ptr) throw new VaultError('io', 'No se pudo usar el portapapeles.')
   koffi.encode(ptr, koffi.array('uint8_t', data.length), data)
   GlobalUnlock(mem)
   if (!SetClipboardData(format, mem)) {
     GlobalFree(mem)
-    throw new Error('No se pudo usar el portapapeles.')
+    throw new VaultError('io', 'No se pudo usar el portapapeles.')
   }
 }
 

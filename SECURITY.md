@@ -1,5 +1,7 @@
 # Seguridad
 
+**Español** · [English](docs/en/SECURITY.md)
+
 **Bóveda no ha pasado ninguna auditoría externa.** Usa primitivas de libsodium, pero el formato, el manejo de llaves y la sincronización son diseño propio. No la uses como único gestor para datos importantes.
 
 ## Avisar de un fallo

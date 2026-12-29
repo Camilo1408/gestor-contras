@@ -1,8 +1,9 @@
 import { type FormEvent, type ReactNode, createContext, useContext, useEffect, useId, useRef, useState } from 'react'
 import type { ItemType } from '../../core/model'
 import { messageOf } from './api'
+import { type Key, type Language, LANGUAGES, locale, t } from './i18n'
 
-export const TYPES: Record<ItemType, { one: string; many: string; path: string }> = {
+export const TYPES: Record<ItemType, { one: Key; many: Key; path: string }> = {
   login: { one: 'Acceso', many: 'Accesos', path: 'M8 8.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2.5 14c.4-3 2.6-4.5 5.5-4.500s5.1 1.5 5.5 4.5' },
   apikey: { one: 'API key', many: 'API keys', path: 'M5 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM7.2 8.8 13.5 2.500M10.5 5.500l2 2' },
   link: { one: 'Enlace', many: 'Enlaces', path: 'M6.5 9.500l4-4M7 4.500l1.5-1.500a3.2 3.2 0 0 1 4.5 4.500L11.5 9M9 11.5 7.5 13A3.2 3.2 0 0 1 3 8.500L4.5 7' },
@@ -17,11 +18,27 @@ export const TypeIcon = ({ type }: { type: ItemType }) => (
 export const ENVIRONMENTS = { production: 'Producción', staging: 'Pruebas', development: 'Desarrollo' } as const
 
 export const formatDate = (t: number) =>
-  new Date(t).toLocaleString('es', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  new Date(t).toLocaleString(locale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 type Notify = (text: string, kind?: 'ok' | 'error') => void
 export const Toast = createContext<Notify>(() => {})
 export const useToast = () => useContext(Toast)
+
+/** Idioma elegido y función para cambiarlo sin perder lo que haya en pantalla. */
+export const LanguageContext = createContext<{ language: Language; change: (l: Language) => void }>({ language: 'auto', change: () => {} })
+/** Cada idioma aparece con su propio nombre, para poder encontrarlo aunque no se entienda el actual. */
+const OWN_NAME = { es: 'Español', en: 'English' }
+
+export function LanguageSelect() {
+  const { language, change } = useContext(LanguageContext)
+  return (
+    <Field label={t('Idioma')}>{(id) => (
+      <select id={id} data-testid="language" value={language} onChange={(e) => change(e.target.value as Language)}>
+        {LANGUAGES.map((l) => <option key={l} value={l}>{l === 'auto' ? t('Automático (idioma de Windows)') : OWN_NAME[l]}</option>)}
+      </select>
+    )}</Field>
+  )
+}
 
 /** Ejecuta una acción y muestra su error, si lo hay. */
 export function useAction() {
@@ -29,11 +46,11 @@ export function useAction() {
   const [busy, setBusy] = useState(false)
   const alive = useRef(true)
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
-  const run = async (fn: () => Promise<unknown>, done?: string) => {
+  const run = async (fn: () => Promise<unknown>, done?: Key) => {
     setBusy(true)
     try {
       await fn()
-      if (done) toast(done)
+      if (done) toast(t(done))
     } catch (e) {
       toast(messageOf(e), 'error')
     } finally {
@@ -62,7 +79,7 @@ export function PasswordInput({ id, value, onChange, autoFocus, required }: {
     <div className="with-button">
       <input id={id} type={shown ? 'text' : 'password'} className="secret-input" value={value} autoFocus={autoFocus} required={required}
         autoComplete="off" spellCheck={false} onChange={(e) => onChange(e.target.value)} />
-      <button type="button" className="quiet" aria-pressed={shown} onClick={() => setShown(!shown)}>{shown ? 'Ocultar' : 'Ver'}</button>
+      <button type="button" className="quiet" aria-pressed={shown} onClick={() => setShown(!shown)}>{shown ? t('Ocultar') : t('Ver')}</button>
     </div>
   )
 }
@@ -74,7 +91,7 @@ export function ConfirmButton({ children, confirm, onConfirm }: { children: Reac
   return (
     <span className="confirm">
       <button type="button" className="danger-solid" onClick={() => { setArmed(false); onConfirm() }}>{confirm}</button>
-      <button type="button" className="quiet" autoFocus onClick={() => setArmed(false)}>Cancelar</button>
+      <button type="button" className="quiet" autoFocus onClick={() => setArmed(false)}>{t('Cancelar')}</button>
     </span>
   )
 }

@@ -1,8 +1,10 @@
 # Bóveda
 
+**Español** · [English](README.en.md)
+
 [![Pruebas](https://github.com/Camilo1408/gestor-contras/actions/workflows/ci.yml/badge.svg)](https://github.com/Camilo1408/gestor-contras/actions/workflows/ci.yml)
 
-Gestor de contraseñas local para Windows, en español. Guarda accesos, API keys, enlaces, códigos de recuperación y notas en un único archivo cifrado, organizados por proyecto. Funciona sin internet.
+Gestor de contraseñas local para Windows, en español e inglés. Guarda accesos, API keys, enlaces, códigos de recuperación y notas en un único archivo cifrado, organizados por proyecto. Funciona sin internet.
 
 > [!WARNING]
 > **Es un proyecto de aprendizaje y no ha pasado ninguna auditoría de seguridad.** Para tus contraseñas reales usa una herramienta consolidada, como [KeePassXC](https://keepassxc.org) o [Bitwarden](https://bitwarden.com). Bóveda puede exportar todo a KeePassXC.
@@ -19,6 +21,7 @@ Gestor de contraseñas local para Windows, en español. Guarda accesos, API keys
 - **Importación** desde CSV y **exportación** a KeePassXC (`.kdbx` cifrado).
 - **Nube opcional:** copia cifrada en una carpeta que ya sincronice Google Drive, OneDrive o Dropbox, con combinación de cambios entre equipos.
 - **Bloqueo automático** y portapapeles que se borra solo.
+- **Dos idiomas:** español e inglés. Sigue el idioma de Windows y se puede cambiar en la app.
 
 ## Capturas
 

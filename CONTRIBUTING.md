@@ -1,6 +1,8 @@
 # Cómo contribuir
 
-Gracias por tu interés. El proyecto está abierto a la comunidad: si tienes un aporte que mejore la app, lo revisamos y, si encaja, lo implementamos. No hace falta programar; también ayudan las ideas, los errores bien descritos y la documentación.
+**Español** · [English](docs/en/CONTRIBUTING.md)
+
+Gracias por tu interés. El proyecto está abierto a la comunidad: si tienes un aporte que mejore la app, lo revisamos y, si encaja, lo implementamos. No hace falta programar; también ayudan las ideas, los errores bien descritos y la documentación. Puedes escribir en español o en inglés.
 
 **Los fallos de seguridad no van en incidencias públicas:** sigue [SECURITY.md](SECURITY.md).
 
@@ -35,7 +37,7 @@ Abre una [incidencia](https://github.com/Camilo1408/gestor-contras/issues/new/ch
 - La app no se conecta a internet.
 - Ningún secreto en registros ni mensajes de error.
 - Las dependencias nuevas deben justificarse.
-- Interfaz y documentación en español.
+- Interfaz y documentación en español e inglés. [Cómo funcionan los idiomas](docs/ARQUITECTURA.md#idiomas). Si solo conoces uno, dilo en el *pull request* y ayudamos con el otro.
 
 Las capturas se regeneran con `$env:CAPTURAS=1; npx playwright test capturas`. La prueba del portapapeles se omite si tienes algo copiado.
 

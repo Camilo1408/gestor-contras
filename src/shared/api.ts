@@ -1,6 +1,7 @@
 import type { Audit } from '../core/audit'
 import type { ErrorCode } from '../core/errors'
 import type { GeneratorOptions } from '../core/generator'
+import type { Language, Locale } from './i18n'
 import type { ItemContent, ItemType, Project } from '../core/model'
 
 /** Metadatos para la lista. Nunca incluye secretos. */
@@ -29,6 +30,7 @@ export interface Status { phase: 'none' | 'locked' | 'open'; sync: SyncStatus }
 export interface Snapshot { items: ListEntry[]; projects: Project[] }
 export interface Settings {
   vaultPath: string; cloudFolder: string | null; autoLockMinutes: number; clipboardSeconds: number
+  language: Language
 }
 export interface ImportPreview {
   file: string; skipped: number
@@ -67,8 +69,9 @@ export interface Api {
   importCancel(): Promise<void>
   /** Crea un .kdbx para KeePassXC. Devuelve null si se cancela. */
   exportKdbx(password: string): Promise<{ path: string; count: number } | null>
-  settings(): Promise<Settings>
-  saveSettings(s: Pick<Settings, 'autoLockMinutes' | 'clipboardSeconds'>): Promise<void>
+  /** `locale` es el idioma que resulta de `language` y del sistema. */
+  settings(): Promise<Settings & { locale: Locale }>
+  saveSettings(s: Partial<Pick<Settings, 'autoLockMinutes' | 'clipboardSeconds' | 'language'>>): Promise<void>
   pickCloudFolder(): Promise<string | null>
   disableCloud(): Promise<void>
   moveVault(): Promise<string | null>

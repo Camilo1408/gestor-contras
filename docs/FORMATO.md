@@ -1,5 +1,7 @@
 # Formato del archivo
 
+**Español** · [English](en/FORMAT.md)
+
 `boveda.vault` es un JSON con una cabecera legible y el contenido cifrado. [`scripts/open-copy.mjs`](../scripts/open-copy.mjs) lo lee sin usar el código de la app y sirve de implementación de referencia.
 
 | Campo | Contenido |

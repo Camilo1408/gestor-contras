@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Detail as DetailData, SecretField, SecretRef } from '../../shared/api'
 import { api, messageOf } from './api'
+import { type Key, locale, t } from './i18n'
 import { ConfirmButton, ENVIRONMENTS, SecretText, TYPES, formatDate, useAction, useToast } from './ui'
 
 function SecretRow({ label, target, tick }: { label: string; target: SecretRef; tick: number }) {
@@ -11,11 +12,11 @@ function SecretRow({ label, target, tick }: { label: string; target: SecretRef; 
     <div className="datum">
       <dt>{label}</dt>
       <dd>
-        {value === null ? <span className="masked" aria-label="Oculto">••••••••••••</span> : <SecretText value={value} />}
+        {value === null ? <span className="masked" aria-label={t('Oculto')}>••••••••••••</span> : <SecretText value={value} />}
         <span className="actions">
-          <button type="button" onClick={() => void run(() => api.copySecret(target), 'Copiado. Se borrará en unos segundos.')}>Copiar</button>
+          <button type="button" onClick={() => void run(() => api.copySecret(target), 'Copiado. Se borrará en unos segundos.')}>{t('Copiar')}</button>
           <button type="button" className="quiet" onClick={() => value === null ? void run(async () => setValue(await api.reveal(target))) : setValue(null)}>
-            {value === null ? 'Ver' : 'Ocultar'}
+            {value === null ? t('Ver') : t('Ocultar')}
           </button>
         </span>
       </dd>
@@ -32,8 +33,8 @@ function TextRow({ label, value, url }: { label: string; value: string; url?: bo
       <dd>
         <span className="plain">{value}</span>
         <span className="actions">
-          {url && <button type="button" onClick={() => void run(() => api.openUrl(value))}>Abrir</button>}
-          <button type="button" className="quiet" onClick={() => void run(() => api.copyText(value), 'Copiado')}>Copiar</button>
+          {url && <button type="button" onClick={() => void run(() => api.openUrl(value))}>{t('Abrir')}</button>}
+          <button type="button" className="quiet" onClick={() => void run(() => api.copyText(value), 'Copiado')}>{t('Copiar')}</button>
         </span>
       </dd>
     </div>
@@ -56,17 +57,17 @@ function TotpRow({ id }: { id: string }) {
   const left = state ? Math.max(0, Math.ceil((state.expiresAt - now) / 1000)) : 0
   return (
     <div className="datum">
-      <dt>Código 2FA</dt>
+      <dt>{t('Código 2FA')}</dt>
       <dd>
         {error ? <span className="error">{error}</span>
           : <span className="totp" data-testid="totp">{state?.code.replace(/^(.{3})/, '$1 ')}<small className={left <= 5 ? 'soon' : undefined}>{left} s</small></span>}
-        <span className="actions"><button type="button" disabled={!state} onClick={() => void run(() => api.copyTotp(id), 'Código copiado')}>Copiar</button></span>
+        <span className="actions"><button type="button" disabled={!state} onClick={() => void run(() => api.copyTotp(id), 'Código copiado')}>{t('Copiar')}</button></span>
       </dd>
     </div>
   )
 }
 
-const FIELD: Partial<Record<DetailData['content']['type'], [SecretField, string]>> = {
+const FIELD: Partial<Record<DetailData['content']['type'], [SecretField, Key]>> = {
   login: ['password', 'Contraseña'], apikey: ['value', 'Valor'], note: ['body', 'Contenido'],
 }
 
@@ -93,44 +94,44 @@ export function Detail({ id, version, projectName, onEdit, onChanged, onGone }: 
   return (
     <article>
       <header className="pane-head">
-        <p className="kicker">{[TYPES[c.type].one, project].filter(Boolean).join(' / ')}</p>
+        <p className="kicker">{[t(TYPES[c.type].one), project].filter(Boolean).join(' / ')}</p>
         <h1>{c.title}</h1>
         <div className="row">
-          <button type="button" onClick={onEdit}>Editar</button>
-          <ConfirmButton confirm="Eliminar para siempre" onConfirm={() => void run(async () => { await api.deleteItem(id); onGone() }, 'Eliminado')}>Eliminar</ConfirmButton>
+          <button type="button" onClick={onEdit}>{t('Editar')}</button>
+          <ConfirmButton confirm={t('Eliminar para siempre')} onConfirm={() => void run(async () => { await api.deleteItem(id); onGone() }, 'Eliminado')}>{t('Eliminar')}</ConfirmButton>
         </div>
       </header>
       <dl>
-        {c.type === 'login' && <TextRow label="Usuario" value={c.username} />}
-        {c.type === 'apikey' && <><TextRow label="Servicio" value={c.service} /><TextRow label="Variable" value={c.variable} /></>}
-        {c.type === 'recovery' && <TextRow label="Servicio" value={c.service} />}
-        {secret && d.hasSecret && <SecretRow label={secret[1]} target={{ id, field: secret[0] }} tick={d.updatedAt} />}
+        {c.type === 'login' && <TextRow label={t('Usuario')} value={c.username} />}
+        {c.type === 'apikey' && <><TextRow label={t('Servicio')} value={c.service} /><TextRow label={t('Variable')} value={c.variable} /></>}
+        {c.type === 'recovery' && <TextRow label={t('Servicio')} value={c.service} />}
+        {secret && d.hasSecret && <SecretRow label={t(secret[1])} target={{ id, field: secret[0] }} tick={d.updatedAt} />}
         {d.hasTotp && <TotpRow id={id} />}
-        {(c.type === 'login' || c.type === 'link') && <TextRow label="Dirección" value={c.url} url />}
-        {c.type === 'link' && c.description && <div className="datum"><dt>Descripción</dt><dd className="notes">{c.description}</dd></div>}
-        {c.type === 'apikey' && <div className="datum"><dt>Entorno</dt><dd>{ENVIRONMENTS[c.environment]}</dd></div>}
+        {(c.type === 'login' || c.type === 'link') && <TextRow label={t('Dirección')} value={c.url} url />}
+        {c.type === 'link' && c.description && <div className="datum"><dt>{t('Descripción')}</dt><dd className="notes">{c.description}</dd></div>}
+        {c.type === 'apikey' && <div className="datum"><dt>{t('Entorno')}</dt><dd>{t(ENVIRONMENTS[c.environment])}</dd></div>}
         {c.type === 'apikey' && c.expiresAt && (
-          <div className="datum"><dt>Vence</dt><dd>{new Date(`${c.expiresAt}T12:00:00`).toLocaleDateString('es', { dateStyle: 'long' })}</dd></div>
+          <div className="datum"><dt>{t('Vence')}</dt><dd>{new Date(`${c.expiresAt}T12:00:00`).toLocaleDateString(locale(), { dateStyle: 'long' })}</dd></div>
         )}
         {c.type === 'recovery' && d.codes.map((code, index) => (
           <div className={code.used ? 'code used' : 'code'} key={index}>
-            <SecretRow label={`Código ${index + 1}`} target={{ id, field: 'code', index }} tick={d.updatedAt} />
+            <SecretRow label={t('Código {n}', { n: index + 1 })} target={{ id, field: 'code', index }} tick={d.updatedAt} />
             <label className="check"><input type="checkbox" checked={code.used}
-              onChange={(e) => { const used = e.target.checked; void run(async () => { await api.setCodeUsed(id, index, used); await onChanged() }) }} />Usado</label>
+              onChange={(e) => { const used = e.target.checked; void run(async () => { await api.setCodeUsed(id, index, used); await onChanged() }) }} />{t('Usado')}</label>
           </div>
         ))}
-        {c.notes && <div className="datum"><dt>Notas</dt><dd className="notes">{c.notes}</dd></div>}
-        {c.tags.length > 0 && <div className="datum"><dt>Etiquetas</dt><dd>{c.tags.join(', ')}</dd></div>}
+        {c.notes && <div className="datum"><dt>{t('Notas')}</dt><dd className="notes">{c.notes}</dd></div>}
+        {c.tags.length > 0 && <div className="datum"><dt>{t('Etiquetas')}</dt><dd>{c.tags.join(', ')}</dd></div>}
       </dl>
-      <footer className="hint">Modificado el {formatDate(d.updatedAt)}</footer>
+      <footer className="hint">{t('Modificado el {date}', { date: formatDate(d.updatedAt) })}</footer>
       {d.history.length > 0 && (
         <details className="history">
-          <summary>Versiones anteriores ({d.history.length})</summary>
+          <summary>{t('Versiones anteriores ({n})', { n: d.history.length })}</summary>
           {d.history.map((h, i) => (
             <div key={`${h.savedAt}-${i}`} className="version">
               <p>{formatDate(h.savedAt)} · {h.title}</p>
-              {secret && h.hasSecret && <dl><SecretRow label={secret[1]} target={{ id, field: secret[0], version: i }} tick={d.updatedAt} /></dl>}
-              <button type="button" className="quiet" onClick={() => void run(async () => { await api.restoreVersion(id, i); await onChanged() }, 'Versión restaurada')}>Restaurar esta versión</button>
+              {secret && h.hasSecret && <dl><SecretRow label={t(secret[1])} target={{ id, field: secret[0], version: i }} tick={d.updatedAt} /></dl>}
+              <button type="button" className="quiet" onClick={() => void run(async () => { await api.restoreVersion(id, i); await onChanged() }, 'Versión restaurada')}>{t('Restaurar esta versión')}</button>
             </div>
           ))}
         </details>

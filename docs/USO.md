@@ -1,5 +1,7 @@
 # Guía de uso
 
+**Español** · [English](en/USAGE.md)
+
 > Bóveda no tiene auditoría de seguridad. Lee antes [qué protege y qué no](../SECURITY.md).
 
 ## Primer arranque
@@ -10,6 +12,10 @@
 2. Guarda en papel la **clave de recuperación**. Solo se muestra una vez, y quien la tenga junto con el archivo podrá abrir la bóveda.
 
 Si pierdes la contraseña maestra y la clave de recuperación, nadie puede abrir la bóveda.
+
+## Idioma
+
+La app sigue el idioma de Windows: español si está en español e inglés en los demás casos. Cámbialo en la pantalla de entrada o en «Ajustes». El cambio es inmediato y no afecta a tus datos.
 
 ## Día a día
 
@@ -64,4 +70,4 @@ Para restaurar una copia, bloquea la bóveda y pulsa «Restaurar una copia». Si
 | Códigos de recuperación | Un atributo protegido por código; los gastados llevan «(usado)» |
 | 2FA, vencimiento e historial | Sus equivalentes |
 
-La clave de recuperación de Bóveda no abre el `.kdbx`.
+Las etiquetas y los nombres de los atributos usan el idioma en que esté la app al exportar. La clave de recuperación de Bóveda no abre el `.kdbx`.

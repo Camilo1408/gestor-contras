@@ -6,6 +6,7 @@ import { VaultError } from '../core/errors'
 import { generate, generatorSchema } from '../core/generator'
 import { contentSchema, projectContentSchema } from '../core/model'
 import type { Api, Reply } from '../shared/api'
+import { type Locale, type Translate, isKey } from '../shared/i18n'
 import type { AutoLock } from './autolock'
 import type { SecretClipboard } from './clipboard'
 import { type Config, preferencesSchema } from './config'
@@ -19,6 +20,8 @@ interface Deps {
   config: Config
   clipboard: SecretClipboard
   autoLock: AutoLock
+  locale: () => Locale
+  t: Translate
 }
 
 type Handlers = { [K in keyof Api]: { args: z.ZodType<Parameters<Api[K]>>; run: Api[K] } }
@@ -45,7 +48,7 @@ export function safeUrl(raw: string): string {
   return url.href
 }
 
-export function registerIpc({ window, pageUrl, service, config, clipboard, autoLock }: Deps) {
+export function registerIpc({ window, pageUrl, service, config, clipboard, autoLock, locale, t }: Deps) {
   let picked: string | null = null
   const opened = async <T>(work: Promise<T>) => { const r = await work; autoLock.touch(); return r }
   const pick = async (o: Electron.OpenDialogOptions) => {
@@ -60,7 +63,7 @@ export function registerIpc({ window, pageUrl, service, config, clipboard, autoL
     unlock: on(z.tuple([password]), (p) => opened(service.unlock(p))),
     recover: on(z.tuple([z.string().max(200), password]), (k, p) => opened(service.recover(k, p))),
     pickVault: on(none, async () => {
-      picked = await pick({ title: 'Elige el archivo de la bóveda', properties: ['openFile'], filters: [{ name: 'Bóveda', extensions: ['vault'] }] })
+      picked = await pick({ title: t('Elige el archivo de la bóveda'), properties: ['openFile'], filters: [{ name: 'Bóveda', extensions: ['vault'] }] })
       return picked
     }),
     adopt: on(z.tuple([password]), async (p) => {
@@ -87,7 +90,7 @@ export function registerIpc({ window, pageUrl, service, config, clipboard, autoL
     generate: on(z.tuple([generatorSchema]), async (o) => generate(o)),
     audit: on(none, async () => service.audit()),
     importPick: on(none, async () => {
-      const file = await pick({ title: 'Elige el archivo CSV', properties: ['openFile'], filters: [{ name: 'CSV', extensions: ['csv'] }] })
+      const file = await pick({ title: t('Elige el archivo CSV'), properties: ['openFile'], filters: [{ name: 'CSV', extensions: ['csv'] }] })
       if (!file) return null
       if ((await stat(file)).size > MAX_CSV) throw new VaultError('invalid', 'El archivo es demasiado grande.')
       return service.prepareImport(basename(file), await readFile(file, 'utf8'))
@@ -96,7 +99,7 @@ export function registerIpc({ window, pageUrl, service, config, clipboard, autoL
     importCancel: on(none, async () => service.cancelImport()),
     exportKdbx: on(z.tuple([password]), async (p) => {
       const r = await dialog.showSaveDialog(window(), {
-        title: 'Guardar para KeePassXC', defaultPath: join(app.getPath('documents'), 'boveda-keepassxc.kdbx'),
+        title: t('Guardar para KeePassXC'), defaultPath: join(app.getPath('documents'), 'boveda-keepassxc.kdbx'),
         filters: [{ name: 'KeePassXC', extensions: ['kdbx'] }],
       })
       if (r.canceled || !r.filePath) return null
@@ -105,16 +108,16 @@ export function registerIpc({ window, pageUrl, service, config, clipboard, autoL
       shell.showItemInFolder(path)
       return { path, count }
     }),
-    settings: on(none, async () => config.value),
-    saveSettings: on(z.tuple([preferencesSchema]), async (s) => { await config.update(s); if (service.isOpen) autoLock.touch() }),
+    settings: on(none, async () => ({ ...config.value, locale: locale() })),
+    saveSettings: on(z.tuple([preferencesSchema.partial()]), async (s) => { await config.update(s); if (service.isOpen) autoLock.touch() }),
     pickCloudFolder: on(none, async () => {
-      const folder = await pickFolder('Elige una carpeta de Google Drive, OneDrive o Dropbox')
+      const folder = await pickFolder(t('Elige una carpeta de Google Drive, OneDrive o Dropbox'))
       if (folder) { await service.setCloudFolder(folder); await config.update({ cloudFolder: folder }) }
       return folder
     }),
     disableCloud: on(none, async () => { await service.setCloudFolder(null); await config.update({ cloudFolder: null }) }),
     moveVault: on(none, async () => {
-      const folder = await pickFolder('Elige dónde guardar la bóveda')
+      const folder = await pickFolder(t('Elige dónde guardar la bóveda'))
       return folder ? service.moveTo(folder, (vaultPath) => config.update({ vaultPath })) : null
     }),
     sync: on(z.union([z.tuple([]), z.tuple([password.optional()])]), (p?: string) => service.sync(p)),
@@ -127,18 +130,21 @@ export function registerIpc({ window, pageUrl, service, config, clipboard, autoL
   ipcMain.handle('api', async (event, method: unknown, args: unknown): Promise<Reply> => {
     const frame = event.senderFrame
     if (!frame || frame !== event.sender.mainFrame || frame.url.split('#')[0] !== pageUrl) {
-      return { ok: false, code: 'invalid', message: 'Origen no permitido.' }
+      return { ok: false, code: 'invalid', message: t('Origen no permitido.') }
     }
     try {
       if (typeof method !== 'string' || !Object.hasOwn(handlers, method)) throw new VaultError('invalid', 'Operación desconocida.')
       const h = handlers[method as keyof Api] as unknown as { args: z.ZodType<unknown[]>; run: (...a: unknown[]) => Promise<unknown> }
       return { ok: true, value: await h.run(...h.args.parse(args)) }
     } catch (e) {
-      if (e instanceof VaultError) return { ok: false, code: e.code, message: e.message }
-      // Los mensajes propios de zod describen el campo, no su valor.
-      if (e instanceof ZodError) return { ok: false, code: 'invalid', message: `Revisa los datos: ${e.issues[0]?.message ?? 'no válidos'}.` }
+      if (e instanceof VaultError) return { ok: false, code: e.code, message: t(e.key, e.params) }
+      // Solo se muestran los mensajes propios; los de zod son técnicos.
+      if (e instanceof ZodError) {
+        const own = e.issues[0]?.message ?? ''
+        return { ok: false, code: 'invalid', message: t(isKey(own) ? own : 'Revisa los datos: hay un campo que no es válido.') }
+      }
       const code = (e as NodeJS.ErrnoException).code
-      return { ok: false, code: 'unknown', message: code ? `No se pudo completar la operación (${code}).` : 'No se pudo completar la operación.' }
+      return { ok: false, code: 'unknown', message: code ? t('No se pudo completar la operación ({code}).', { code }) : t('No se pudo completar la operación.') }
     }
   })
 }

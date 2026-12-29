@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import type { Api, AppEvent, Reply } from '../../shared/api'
 
 declare global {
@@ -22,4 +23,4 @@ export const api = new Proxy({} as Api, {
 })
 
 export const onEvent = (listener: (event: AppEvent) => void) => window.boveda.onEvent(listener)
-export const messageOf = (e: unknown) => (e instanceof Error ? e.message : 'Algo salió mal.')
+export const messageOf = (e: unknown) => (e instanceof Error ? e.message : t('Algo salió mal.'))

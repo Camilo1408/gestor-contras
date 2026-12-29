@@ -26,7 +26,7 @@ export function hostOf(url: string): string {
 const identity = (l: { url: string; username: string; password: string }) =>
   JSON.stringify([hostOf(l.url) || l.url, l.username, l.password])
 
-export function parseCsv(text: string, existing: Item[]): { rows: ImportRow[]; skipped: number } {
+export function parseCsv(text: string, existing: Item[], untitled = 'Sin título'): { rows: ImportRow[]; skipped: number } {
   const parsed = Papa.parse<Record<string, string>>(text.replace(/^\uFEFF/, ''), {
     header: true, skipEmptyLines: 'greedy', transformHeader: (h) => h.trim().toLowerCase(),
   })
@@ -44,7 +44,7 @@ export function parseCsv(text: string, existing: Item[]): { rows: ImportRow[]; s
     const url = get(COLUMNS.url), username = get(COLUMNS.username)
     if (!password) { skipped++; continue }
     const login: Login = {
-      type: 'login', title: (get(COLUMNS.title).trim() || hostOf(url) || username || 'Sin título').slice(0, 300),
+      type: 'login', title: (get(COLUMNS.title).trim() || hostOf(url) || username || untitled).slice(0, 300),
       url, username, password, totp: get(COLUMNS.totp), notes: get(COLUMNS.notes),
       projectId: null, tags: [], favorite: false,
     }

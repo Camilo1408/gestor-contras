@@ -1,7 +1,7 @@
 {
   "name": "gestor-contras",
   "productName": "Boveda",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Gestor de contraseñas local con copia cifrada opcional en la nube",

@@ -9,6 +9,7 @@ import { toKdbx } from '../../src/core/kdbx-export'
 import type { Item, VaultData } from '../../src/core/model'
 import { totpCode } from '../../src/core/totp'
 import { VaultService } from '../../src/main/vault-service'
+import { translator } from '../../src/shared/i18n'
 import { TEST_KDF, TEST_LIMITS, login } from './helpers'
 
 const PASS = 'frase falsa de prueba 1'
@@ -53,6 +54,16 @@ describe.skipIf(!existsSync(CLI))('KeePassXC real', () => {
     expect(by('Respaldo').fields).toMatchObject({ 'Código 1 (usado)': 'aaa-111', 'Código 2': 'bbb-222', Servicio: 'GitHub' })
     expect(by('Apuntes <x>').fields.Notes).toBe('cuerpo de la nota')
     expect(by('2FA rara').fields['Clave 2FA sin reconocer']).toBe('¡no-vale!')
+  })
+
+  it('usa el idioma elegido para etiquetas y campos', async () => {
+    const other = join(dir, 'en.kdbx')
+    await writeFile(other, await toKdbx(data, PASS, { kdf: TEST_KDF, t: translator('en') }))
+    const by = (t: string) => XMLParser(cli('export', '-q', '-f', 'xml', other)).entries.find((e) => e.fields.Title === t)!
+    expect(by('Correo').tags).toEqual(expect.arrayContaining(['Login', 'Favorite']))
+    expect(by('Base de datos').fields).toMatchObject({ Service: 'Render', Environment: 'Staging', Password: 'postgres://falso' })
+    expect(by('Respaldo').fields).toMatchObject({ 'Code 1 (used)': 'aaa-111', 'Code 2': 'bbb-222' })
+    expect(by('2FA rara').fields['Unrecognized 2FA key']).toBe('¡no-vale!')
   })
 
   it('genera los mismos códigos 2FA', () => {

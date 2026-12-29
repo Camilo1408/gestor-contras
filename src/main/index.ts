@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { BrowserWindow, Menu, app, powerMonitor, session } from 'electron'
 import type { FormatOptions } from '../core/vault-format'
 import type { AppEvent } from '../shared/api'
+import { type Translate, resolveLocale, translate } from '../shared/i18n'
 import { AutoLock } from './autolock'
 import { SecretClipboard } from './clipboard'
 import { Config } from './config'
@@ -55,12 +56,15 @@ function start() {
   })
 
   const config = new Config(join(app.getPath('userData'), 'config.json'), join(testDir ?? app.getPath('documents'), 'Boveda', 'boveda.vault'))
+  const locale = () => resolveLocale(config.value.language, app.getPreferredSystemLanguages()[0] ?? app.getLocale())
+  const t: Translate = (key, params) => translate(locale(), key, params)
   const send = (e: AppEvent) => { if (win && !win.isDestroyed()) win.webContents.send('event', e) }
   const service = new VaultService({
     vaultPath: config.value.vaultPath,
     cloudFolder: config.value.cloudFolder,
     format: { derive: deriveInWorker, ...testFormat },
     deriveBytes: deriveInWorker,
+    t,
     onEvent: (e) => {
       if (e === 'locked') { autoLock.stop(); void clipboard.clear().catch(() => {}) }
       send(e)
@@ -74,7 +78,7 @@ function start() {
   powerMonitor.on('lock-screen', () => service.lock())
   powerMonitor.on('suspend', () => service.lock())
 
-  registerIpc({ window: () => win!, pageUrl, service, config, clipboard, autoLock })
+  registerIpc({ window: () => win!, pageUrl, service, config, clipboard, autoLock, locale, t })
 
   win = new BrowserWindow({
     width: 1180, height: 760, minWidth: 860, minHeight: 560, show: false, title: 'Bóveda', backgroundColor: '#341539',

@@ -1,4 +1,5 @@
 import kdbxweb from 'kdbxweb'
+import { type Key, type Translate, translator } from '../shared/i18n'
 import type { KdfParams } from './crypto'
 import { VaultError } from './errors'
 import { deriveForKdbx } from './kdbx-kdf'
@@ -12,7 +13,7 @@ const { Consts, Credentials, Int64, Kdbx, KdbxUuid, ProtectedValue, VarDictionar
 
 export const KDBX_KDF: KdfParams = { alg: 'argon2id13', memBytes: 128 * 1024 * 1024, ops: 3 }
 
-const TYPE_TAG = { login: 'Acceso', apikey: 'API key', link: 'Enlace', recovery: 'Códigos', note: 'Nota' } as const
+const TYPE_TAG: Record<ItemContent['type'], Key> = { login: 'Acceso', apikey: 'API key', link: 'Enlace', recovery: 'Códigos', note: 'Nota' }
 const ENVIRONMENT = { production: 'Producción', staging: 'Pruebas', development: 'Desarrollo' } as const
 /** Iconos estándar de KeePass: llave, consola, mundo, lista y nota. */
 const ICON = { login: 0, apikey: 30, link: 1, recovery: 44, note: 7 } as const
@@ -23,7 +24,7 @@ const clean = (s: string) => s.toWellFormed().replace(/[\x00-\x08\x0B\x0C\x0E-\x
 const hidden = (s: string) => ProtectedValue.fromString(s)
 const uuidOf = (id: string) => new KdbxUuid(new Uint8Array(Buffer.from(id.replaceAll('-', ''), 'hex')).buffer)
 
-function fill(entry: Entry, c: ItemContent) {
+function fill(entry: Entry, c: ItemContent, t: Translate) {
   const f = new Map<string, string | kdbxweb.ProtectedValue>([
     ['Title', clean(c.title)], ['UserName', ''], ['Password', hidden('')], ['URL', ''], ['Notes', ''],
   ])
@@ -34,19 +35,19 @@ function fill(entry: Entry, c: ItemContent) {
     if (c.totp.trim()) {
       const uri = totpUri(c.totp, c.title, c.username)
       // Una clave ilegible se conserva tal cual para no perderla en silencio.
-      f.set(uri ? 'otp' : 'Clave 2FA sin reconocer', hidden(uri ?? c.totp))
+      f.set(uri ? 'otp' : t('Clave 2FA sin reconocer'), hidden(uri ?? c.totp))
     }
   } else if (c.type === 'apikey') {
     f.set('UserName', clean(c.variable)).set('Password', hidden(c.value))
-    extra('Servicio', c.service)
-    extra('Entorno', ENVIRONMENT[c.environment])
+    extra(t('Servicio'), c.service)
+    extra(t('Entorno'), t(ENVIRONMENT[c.environment]))
   } else if (c.type === 'link') {
     f.set('URL', clean(c.url))
     notes = [c.description, c.notes].filter(Boolean).join('\n\n')
   } else if (c.type === 'recovery') {
-    extra('Servicio', c.service)
+    extra(t('Servicio'), c.service)
     const width = String(c.codes.length).length
-    c.codes.forEach((x, i) => f.set(`Código ${String(i + 1).padStart(width, '0')}${x.used ? ' (usado)' : ''}`, hidden(x.code)))
+    c.codes.forEach((x, i) => f.set(t(x.used ? 'Código {n} (usado)' : 'Código {n}', { n: String(i + 1).padStart(width, '0') }), hidden(x.code)))
   } else {
     notes = [c.body, c.notes].filter(Boolean).join('\n\n')
   }
@@ -54,7 +55,7 @@ function fill(entry: Entry, c: ItemContent) {
   entry.fields = f
   entry.icon = ICON[c.type]
   // KeePassXC separa etiquetas por estos signos.
-  entry.tags = [...new Set([TYPE_TAG[c.type], ...(c.favorite ? ['Favorito'] : []), ...c.tags.map((t) => clean(t).replace(/[;,:]/g, ' ').trim()).filter(Boolean)])]
+  entry.tags = [...new Set([t(TYPE_TAG[c.type]), ...(c.favorite ? [t('Favorito')] : []), ...c.tags.map((t) => clean(t).replace(/[;,:]/g, ' ').trim()).filter(Boolean)])]
   const expires = c.type === 'apikey' && c.expiresAt !== ''
   entry.times.expires = expires
   if (expires) entry.times.expiryTime = new Date(`${c.expiresAt}T23:59:59`)
@@ -69,8 +70,9 @@ function stamp(entry: Entry, item: Item, modified: number) {
 }
 
 /** Convierte la bóveda en una base KDBX 4 cifrada, que se comprueba antes de devolverla. */
-export async function toKdbx(data: VaultData, password: string, opts: { kdf?: KdfParams; derive?: DeriveBytes } = {}): Promise<Uint8Array> {
+export async function toKdbx(data: VaultData, password: string, opts: { kdf?: KdfParams; derive?: DeriveBytes; t?: Translate } = {}): Promise<Uint8Array> {
   const kdf = opts.kdf ?? KDBX_KDF
+  const t = opts.t ?? translator('es')
   const derive: DeriveBytes = opts.derive ?? (async (b, s, k) => deriveForKdbx(b, s, k))
   CryptoEngine.setArgon2Impl(async (key, salt, memory, iterations, length, parallelism, type) => {
     if (parallelism !== 1 || length !== 32 || type !== CryptoEngine.Argon2TypeArgon2id) {
@@ -100,11 +102,11 @@ export async function toKdbx(data: VaultData, password: string, opts: { kdf?: Kd
     const entry = db.createEntry(groups.get(item.projectId ?? '') ?? root)
     // El historial de KeePass va de lo más antiguo a lo más reciente.
     for (const old of [...item.history].reverse()) {
-      fill(entry, old.content)
+      fill(entry, old.content, t)
       stamp(entry, item, old.savedAt)
       entry.pushHistory()
     }
-    fill(entry, item as ItemContent)
+    fill(entry, item as ItemContent, t)
     stamp(entry, item, item.updatedAt)
   }
 

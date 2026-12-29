@@ -18,6 +18,8 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
+  # Windows elige; el primero se usa si no hay coincidencia.
+  installerLanguages: [en_US, es_ES]
   shortcutName: Bóveda
   # La bóveda vive en Documentos: desinstalar nunca la borra.
   deleteAppDataOnUninstall: false

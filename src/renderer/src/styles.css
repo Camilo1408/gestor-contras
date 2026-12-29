@@ -64,6 +64,7 @@ input[type='range'] { width: min(100%, 24rem); }
 .gate { min-height: 100vh; display: grid; grid-template-columns: minmax(11rem, 30vw) 1fr; }
 .gate > section { align-self: center; max-width: 34rem; padding: 3rem clamp(2rem, 6vw, 5rem); display: grid; gap: 1.2rem; justify-items: start; }
 .gate form { width: 100%; }
+.gate-language { width: min(100%, 16rem); margin-top: 1rem; }
 .gate-mark { background: var(--rail); display: grid; align-content: center; gap: 0.9rem; padding-left: 26%; overflow: hidden; }
 .gate-mark span { height: 5.2rem; border: 1.5px solid var(--rail-soft); border-right: 0; border-radius: 5px 0 0 5px; position: relative; animation: drawer 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 .gate-mark span:nth-child(2) { margin-left: -2.6rem; border-color: var(--rail-ink); animation-delay: 70ms; }

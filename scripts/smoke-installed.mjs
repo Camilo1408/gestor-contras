@@ -31,6 +31,11 @@ try {
   // Nunca tocar la bóveda real.
   assert.equal((await call('settings')).vaultPath, vaultPath)
   assert.equal((await call('status')).phase, 'none')
+  const { language, locale } = await call('settings')
+  assert.equal(language, 'auto')
+  const system = execFileSync('powershell.exe', ['-NoProfile', '-Command', '(Get-WinUserLanguageList)[0].LanguageTag']).toString().trim()
+  assert.equal(locale, /^es/i.test(system) ? 'es' : 'en', `idioma del sistema: ${system}`)
+  console.log(`idioma automático: ${system} -> ${locale}`)
   let t = performance.now()
   await call('create', PASS)
   console.log(`crear: ${Math.round(performance.now() - t)} ms`)
@@ -42,7 +47,10 @@ try {
   copyFileSync(vaultPath, copy)
   await call('saveItem', null, note('Después'))
   await call('lock')
-  await assert.rejects(call('unlock', 'incorrecta del todo'), /no es correcta/)
+  for (const [lang, message] of [['en', /is not correct/], ['es', /no es correcta/]]) {
+    await call('saveSettings', { language: lang })
+    await assert.rejects(call('unlock', 'incorrecta del todo'), message)
+  }
   t = performance.now()
   await call('unlock', PASS)
   console.log(`abrir: ${Math.round(performance.now() - t)} ms`)

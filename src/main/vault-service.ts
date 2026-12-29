@@ -14,6 +14,7 @@ import {
   type FormatOptions, type Session, createVault, encodeVault, openWithPassword, openWithRecovery, rotateKeys,
 } from '../core/vault-format'
 import { type DeriveBytes, toKdbx } from '../core/kdbx-export'
+import { type Translate, translator } from '../shared/i18n'
 import type { AppEvent, Detail, ImportPreview, ListEntry, SecretRef, Snapshot, Status, SyncStatus } from '../shared/api'
 import { atomicWriteBytes, backup, readIfExists } from './storage'
 import { type Opened, VAULT_NAME, archiveCopy, conflictCopies, readCopy, syncWith, writeVault } from './sync'
@@ -30,6 +31,8 @@ export interface ServiceOptions {
   /** Solo para pruebas; por defecto, KDBX_KDF. */
   exportKdf?: FormatOptions['kdf']
   onEvent?: (e: AppEvent) => void
+  /** Textos que quedan dentro de los datos: títulos importados y campos exportados. */
+  t?: Translate
 }
 
 const locked = () => new VaultError('locked', 'La bóveda está bloqueada.')
@@ -37,7 +40,7 @@ const notFound = () => new VaultError('not-found', 'Ese elemento ya no existe.')
 
 function checkNewPassword(password: string) {
   if (password.length < MIN_PASSWORD) {
-    throw new VaultError('weak-password', `Usa al menos ${MIN_PASSWORD} caracteres.`)
+    throw new VaultError('weak-password', 'Usa al menos {n} caracteres.', { n: MIN_PASSWORD })
   }
   if (isWeak(password)) throw new VaultError('weak-password', 'Esa contraseña es fácil de adivinar. Prueba con una frase más larga.')
 }
@@ -83,6 +86,7 @@ export class VaultService {
 
   get vaultPath() { return this.o.vaultPath }
   get isOpen() { return this.state !== null }
+  private get t() { return this.o.t ?? translator('es') }
   private get format() { return this.o.format ?? {} }
   private emit(e: AppEvent) { this.o.onEvent?.(e) }
 
@@ -364,7 +368,7 @@ export class VaultService {
 
   // ---- Importar ----
   prepareImport(file: string, text: string): ImportPreview {
-    const { rows, skipped } = parseCsv(text, this.open_().data.items)
+    const { rows, skipped } = parseCsv(text, this.open_().data.items, this.t('Sin título'))
     this.pendingImport = rows
     return {
       file, skipped,
@@ -398,7 +402,7 @@ export class VaultService {
       if (existsSync(path)) {
         throw new VaultError('exists', 'Ya existe un archivo con ese nombre. Elige otro para no sobrescribir una base de KeePassXC.')
       }
-      const bytes = await toKdbx(data, password, { kdf: this.o.exportKdf, derive: this.o.deriveBytes })
+      const bytes = await toKdbx(data, password, { kdf: this.o.exportKdf, derive: this.o.deriveBytes, t: this.t })
       await atomicWriteBytes(path, bytes, (written) => {
         if (!written.equals(bytes)) throw new VaultError('io', 'El archivo no se escribió bien. Inténtalo de nuevo.')
       })
