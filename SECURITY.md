@@ -21,5 +21,5 @@ Solo se corrige la última versión de `main`.
 - **La memoria.** La llave se borra al bloquear, pero JavaScript no permite garantizar que desaparezcan los textos ya descifrados.
 - **Contraseñas filtradas en el pasado:** las copias antiguas siguen abriéndose con la contraseña de entonces.
 - **Una copia antigua de la nube** no se detecta como tal; al combinarla no se pierden los cambios locales más recientes.
-- **El instalador** no lleva firma digital. Compílalo tú.
+- **El instalador** no lleva firma digital. Lo compila GitHub desde el código público y se puede [verificar su procedencia](docs/NOTAS-VERSION.md). La app no se actualiza sola: revisa si hay versiones nuevas.
 - **2FA junto a la contraseña:** es cómodo, pero reduce la separación entre los dos factores.

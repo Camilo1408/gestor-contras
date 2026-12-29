@@ -6,6 +6,10 @@ files:
   - out/**
   - package.json
   - LICENSE.md
+  # React va incluido en la interfaz compilada; su licencia pide conservar el texto.
+  - from: node_modules/react
+    to: licencias/react
+    filter: [LICENSE]
   - '!**/*.map'
 win:
   target: [{ target: nsis, arch: [x64] }]

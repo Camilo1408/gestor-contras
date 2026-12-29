@@ -39,6 +39,10 @@ Abre una [incidencia](https://github.com/Camilo1408/gestor-contras/issues/new/ch
 
 Las capturas se regeneran con `$env:CAPTURAS=1; npx playwright test capturas`. La prueba del portapapeles se omite si tienes algo copiado.
 
+## Publicar una versión (mantenedores)
+
+Cambia la versión con `npm version X.Y.Z --no-git-tag-version`, confirma el cambio y sube la etiqueta `vX.Y.Z`. GitHub compila el instalador y crea un borrador; pruébalo antes de publicarlo.
+
 ## Licencia de los aportes
 
 Al enviar un aporte aceptas que se distribuya bajo la [licencia del proyecto](LICENSE.md), que no permite el uso comercial, y confirmas que tienes derecho a compartirlo.

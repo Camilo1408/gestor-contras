@@ -32,7 +32,11 @@ Todos los datos de las capturas son inventados.
 
 ## Instalar
 
-No se publican instaladores: se compila desde el código. Necesitas Windows 10 u 11 de 64 bits, [Node.js 24](https://nodejs.org) y Git.
+**[Descargar el instalador](https://github.com/Camilo1408/gestor-contras/releases)** para Windows 10 u 11 de 64 bits. Windows mostrará un aviso de SmartScreen porque no tiene firma digital. Lo compila GitHub desde este código, y cada versión explica cómo comprobarlo. No se actualiza sola.
+
+### Compilar desde el código
+
+Necesitas [Node.js 24](https://nodejs.org) y Git.
 
 ```powershell
 git clone https://github.com/Camilo1408/gestor-contras.git
@@ -42,7 +46,7 @@ npx install-electron
 npm run dist
 ```
 
-El instalador queda en `dist/`. Windows mostrará un aviso de SmartScreen porque no tiene firma digital. Para probar la app sin instalarla, usa `npm run dev`.
+El instalador queda en `dist/`. Para probar la app sin instalarla, usa `npm run dev`.
 
 La [guía de uso](docs/USO.md) explica el primer arranque, la nube, las copias y el paso a KeePassXC.
 
