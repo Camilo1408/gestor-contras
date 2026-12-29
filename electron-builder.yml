@@ -1,0 +1,29 @@
+appId: local.boveda.gestor
+productName: Boveda
+directories:
+  output: dist
+files:
+  - out/**
+  - package.json
+  - LICENSE.md
+  - '!**/*.map'
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  icon: build/icon.png
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: Bóveda
+  # La bóveda vive en Documentos: desinstalar nunca la borra.
+  deleteAppDataOnUninstall: false
+  artifactName: Boveda-Instalador-${version}.${ext}
+electronLanguages: [es, en-US]
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+npmRebuild: false
+publish: null

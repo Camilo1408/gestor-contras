@@ -1,0 +1,53 @@
+{
+  "name": "gestor-contras",
+  "productName": "Boveda",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Gestor de contraseñas local con copia cifrada opcional en la nube",
+  "author": "Camilo1408",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "dist": "electron-vite build && electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "kdbxweb": "2.1.1",
+    "koffi": "3.5.1",
+    "libsodium-wrappers-sumo": "0.9.0",
+    "otpauth": "9.6.0",
+    "papaparse": "5.7.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/libsodium-wrappers-sumo": "0.8.2",
+    "@types/node": "24.19.5",
+    "@types/papaparse": "5.5.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "@xmldom/xmldom": "0.8.15"
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Camilo1408/gestor-contras.git"
+  }
+}
